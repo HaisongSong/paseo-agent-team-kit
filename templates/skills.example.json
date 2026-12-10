@@ -1,0 +1,28 @@
+{
+  "entries": [
+    {
+      "path": "~/.claude/skills",
+      "include_only": [
+        "check-reporting",
+        "revise",
+        "sync-submission",
+        "verify-refs"
+      ]
+    },
+    {
+      "path": "~/.codex/skills",
+      "include_only": [
+        "pdf",
+        "doc-review"
+      ]
+    },
+    {
+      "path": "<PROJECT_DIR>/skills",
+      "include_only": [
+        "pipeline-run",
+        "pipeline-screen",
+        "pipeline-analyze"
+      ]
+    }
+  ]
+}

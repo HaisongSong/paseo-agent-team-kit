@@ -1,0 +1,65 @@
+[
+  {
+    "id": "profile-explore-neon",
+    "name": "Explore & Diverge · Neon",
+    "provider": "antigravity",
+    "model": "gemini-4-neon",
+    "thinkingOptionId": "medium",
+    "modeId": "full-access",
+    "notes": "Fast architecture ideation, wide synthesis, and multi-option framing."
+  },
+  {
+    "id": "profile-fast-carbon",
+    "name": "Fast Triage · Carbon",
+    "provider": "antigravity",
+    "model": "gemini-4-carbon",
+    "thinkingOptionId": "medium",
+    "modeId": "full-access",
+    "notes": "Lightweight file sweeps, quick summaries, and daily inbox organization."
+  },
+  {
+    "id": "profile-verify-sonnet",
+    "name": "Critical Verify · Sonnet 5.5",
+    "provider": "antigravity",
+    "model": "claude-sonnet-5-5",
+    "thinkingOptionId": "medium",
+    "modeId": "full-access",
+    "notes": "Strict code/manuscript auditing, checklist verification, and edge-case detection."
+  },
+  {
+    "id": "profile-final-opus",
+    "name": "Final Escalation · Opus 5.5 (Manual Only)",
+    "provider": "antigravity",
+    "model": "claude-opus-5-5",
+    "thinkingOptionId": "high",
+    "modeId": "full-access",
+    "notes": "Protected escalation tier for irreversible sign-offs and deep root-cause audits. Never auto-dispatch."
+  },
+  {
+    "id": "profile-daily-sol",
+    "name": "Daily Dispatch & Code · Sol 6.2",
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "thinkingOptionId": "medium",
+    "modeId": "full-access",
+    "notes": "Chief orchestration, daily coding, quick fixes, and full-MCP dispatching."
+  },
+  {
+    "id": "profile-heavy-astra",
+    "name": "Heavy Implementation · Astra 6.2",
+    "provider": "codex",
+    "model": "gpt-6.2-astra",
+    "thinkingOptionId": "high",
+    "modeId": "full-access",
+    "notes": "Multi-file refactors, strict pipeline implementation, and comprehensive test suites."
+  },
+  {
+    "id": "profile-bulk-read-k31",
+    "name": "1M Bulk Reader · K3.1 1M",
+    "provider": "claude",
+    "model": "k3.1-pro[1M]",
+    "thinkingOptionId": "medium",
+    "modeId": "bypassPermissions",
+    "notes": "Read-only ingestion of massive logs, multi-file codebases, and long documents to protect main-session context."
+  }
+]
