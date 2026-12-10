@@ -21,6 +21,25 @@ Every rule and script in this repository comes from real production debugging ag
 
 ---
 
+## Core Interface Previews (Anonymized)
+
+### 1. Non-Blocking Parallel Dispatch & Better Paseo Tasks Board
+Fire-and-forget multi-track dispatch from the Chief Bot (`notifyOnFinish=false`) straight into foreground project workspaces, with live progress tracked automatically on the **Tasks** board:
+
+![Non-Blocking Parallel Dispatch and Tasks Board](./assets/preview-parallel-dispatch.png)
+
+### 2. Follow-up Decision Inbox (Structured A/B Sign-Off)
+Every genuine architectural choice or human gate surfaces as a structured `follow_needs_you` decision card with consequences, recommended option, and evidence links (`enable_trust_bypass: false`):
+
+![Follow-up Decision Inbox](./assets/preview-followup-decision.png)
+
+### 3. Zero-Dependency Read-Only Health & Token Audit CLI
+Verify all 5 Bots, Bot-owned schedules, 7 Agent Profiles, global skills, rule drifts, and 48-hour token burn / snowball sessions in one command:
+
+![Read-Only Audit and Token Diagnostics CLI](./assets/preview-audit-cli.png)
+
+---
+
 ## Architecture at a Glance
 
 ```mermaid

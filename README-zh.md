@@ -21,6 +21,25 @@
 
 ---
 
+## 核心界面预览（脱敏示例）
+
+### 1. 总管非阻塞并行派单 + Better Paseo Tasks 看板
+总管发后即忘（`notifyOnFinish=false`）同时在前台真实项目工作区起 3 条并发线程，进度自动上榜 **Tasks 看板**，总管窗口永不被回调打断：
+
+![总管非阻塞并行派单与 Tasks 看板](./assets/preview-parallel-dispatch.png)
+
+### 2. Follow-up 决策收件箱（结构化 A/B 拍板卡）
+真正需要人拍板的架构选型与人工门统一汇总为结构化 `follow_needs_you` 决策卡，附带选项后果、推荐项与证据文件路径（全程关闭 `enable_trust_bypass`）：
+
+![Follow-up 决策收件箱](./assets/preview-followup-decision.png)
+
+### 3. 零依赖只读体检 & Token 审计终端
+两条命令一键核查 5 位 Bot、Bot 归属定时任务、7 档模型配置、全局 Skill 挂载、跨文件规则漂移与 48 小时 Token / 滚雪球会话分布：
+
+![只读体检与 Token 审计终端](./assets/preview-audit-cli.png)
+
+---
+
 ## 总体架构全景
 
 ```mermaid
