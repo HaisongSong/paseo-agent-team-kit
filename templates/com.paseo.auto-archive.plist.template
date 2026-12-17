@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  macOS launchd template for 0-Token nightly Paseo auto-archiving (04:00 AM daily).
+  1. sed "s|__HOME__|$HOME|g" templates/com.paseo.auto-archive.plist.template > ~/Library/LaunchAgents/com.paseo.auto-archive.plist
+  2. launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/com.paseo.auto-archive.plist
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.paseo.auto-archive</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/env</string>
+        <string>python3</string>
+        <string>__HOME__/.paseo/scripts/paseo_auto_archive.py</string>
+        <string>--apply</string>
+    </array>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>__HOME__/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    </dict>
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>4</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>__HOME__/.paseo/logs/launchd-auto-archive.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>__HOME__/.paseo/logs/launchd-auto-archive.err.log</string>
+</dict>
+</plist>

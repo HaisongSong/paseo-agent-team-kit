@@ -97,3 +97,17 @@ Fix any flagged issues before finishing:
 - Non-archived agents stuck in `status: "error"` (recover via `paseo agent reload <id>` and `paseo plugin reload follow-up`);
 - Stale pinned entries in `bots/primary/memories.json` that contradict updated rules (clear `memory-cache.json` and reload `personal-assistants` after editing);
 - Long-running sessions exceeding 12–15 turns (persist summary to `STATUS.md`, archive, and open a clean session to break $O(N^2)$ context retransmission).
+
+---
+
+## Step 6: Zero-Friction Automation (`v1.1` Anti-Snowball & Self-Healing)
+
+To make all token-budget and hygiene rules run automatically without relying on user memory:
+1. **Install the 3 deterministic 0-Token scripts** into `~/.paseo/scripts/`:
+   - `scripts/pack_context.py`: 1-second workspace tree + `STATUS.md` + recent edits packer (replaces 20+ sequential `ls`/`Read` calls).
+   - `scripts/morning_brief_preflight.py`: 1-shot morning brief + Anti-Bloat Guard (flags sessions `>=12` turns / `>=50%` ctx, `status=error` agents, Bot provider drift, and `memories.json > 15 KB`).
+   - `scripts/paseo_auto_archive.py`: nightly 0-Token Bot rotator & superseded/stale closed-thread archiver with automatic `TASKS.md` UUID scrubbing (protects `running` and `<48h` `idle` threads).
+2. **Hardwire workspace rules without global CLI files**: append the snippet from `templates/WORKSPACE_AGENTS.template.md` to each active foreground project's root `AGENTS.md` (two-layer workspace memory `AGENTS.md` + `STATUS.md`, 1-step `pack_context.py`, 8-step tool-loop stop-loss, and proactive handoff prompts).
+3. **Optional nightly macOS `launchd` guard**: adapt `templates/com.paseo.auto-archive.plist.template` to run `paseo_auto_archive.py --apply` daily at 04:00 AM with 0 LLM tokens.
+4. **Optional dual-pool API failover**: add an isolated backup provider (`"extends": "codex"` + dedicated `CODEX_HOME`) in `~/.paseo/config.json` so high-quota API keys coexist cleanly beside a primary subscription.
+5. **Optional minimalist UX (no Follow-up)**: if the user does not review GitHub PRs in Paseo, disable `follow-up`, clean any injected hooks from `~/.claude/settings.json` and `~/.codex/hooks.json`, and route decisions directly into numbered `1A / 2B` replies in the Chief chat while tracking progress on the Better Paseo **Tasks** board.

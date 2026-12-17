@@ -58,7 +58,7 @@ flowchart TD
 
 ---
 
-## 6 Hard-Won Lessons Encoded in This Kit
+## 10 Hard-Won Lessons Encoded in This Kit
 
 1. **Decouple Dispatch from Callbacks (`notifyOnFinish=false`)**  
    A single chat window is strictly single-threaded. If your Chief of Staff attaches `notifyOnFinish=true` to parallel tasks, every interim handoff or completion callback hijacks the Chief's window and interrupts whatever new task you are typing. Use **Fire-and-Forget dispatch** to spin up isolated foreground threads (`create_agent`), track live progress on the **Tasks** board, and collect human decisions in **Follow-up**.
@@ -77,6 +77,18 @@ flowchart TD
 
 6. **Guard Against Pinned-Memory Drift & Stale Targets**  
    Pinned Bot memories (`memories.json`) are injected on every turn and will silently override newly edited rule files if left stale. Scheduled tasks bound to Bots also require `--cwd ~/.paseo/plugin-data/personal-assistants/bots` (not `bots/<id>/workspace`) plus `scheduleIds` in `assistants.json`. Run `scripts/audit_paseo.py` and `scripts/token_audit.py` periodically to catch drift early.
+
+7. **Kill Single-Turn 40–100 Tool-Call Snowballs with 0-Token Scripts (`v1.1`)**  
+   In real 7-day production telemetry, **23 single-turn tool-loop monsters** (each issuing 15–100 sequential `ls`/`Read`/retry calls at 150K–400K context, burning 2M–16M tokens in a *single* user turn) accounted for **>60% of total weekly token burn**. Fix it structurally, not with soft reminders: hardwire `scripts/pack_context.py` (1-step tree + `STATUS.md` + recent edits) and an **8-step stop-loss** directly into every project workspace's `AGENTS.md` (see `templates/WORKSPACE_AGENTS.template.md`), and run 0-Token Python preflights (`scripts/morning_brief_preflight.py`) before waking scheduled LLMs.
+
+8. **Keep Bots Thin + Automate Nightly 0-Token Archiving (`v1.1`)**  
+   Bot main chats that balloon to 30–48 turns (80–95% context) burn >50% of all quota and suffer severe Context Rot, while oversized `memories.json` (>50 KB) inflate every turn's baseline. Treat Bots as thin dispatchers/memory cards (<15 KB `memories.json`), push all multi-step work into disposable foreground workspaces with **two-layer workspace memory** (`AGENTS.md` for durable pitfalls + `STATUS.md` for live progress), and run `scripts/paseo_auto_archive.py --apply` nightly via macOS `launchd` (`0` LLM tokens) to auto-rotate bloated Bots, clean superseded/stale closed threads, and scrub dead UUIDs from `TASKS.md`.
+
+9. **Zero-Conflict Dual-Pool API Failover via `extends: "codex"` (`v1.1`)**  
+   When your primary subscription hits 5-hour rate limits—or when you want to route heavy execution to a high-quota OpenAI-compatible API endpoint—define an isolated second provider in `~/.paseo/config.json` (`"extends": "codex"` with a dedicated `CODEX_HOME`). Zero logouts, full 107 MCP tools, and 1-click failover.
+
+10. **Optional Minimalist UX: `Tasks` + Chief Chat Only (`v1.1`)**  
+    `follow-up` shines for GitHub PR-heavy engineering teams, but if you do not review PRs in Paseo, its three-pane UI, multiple reply boxes, and accumulated archived items can add friction. Disabling `follow-up` (and cleaning its injected hooks in `~/.claude/settings.json` / `~/.codex/hooks.json`) yields a razor-clean two-surface workflow: **Better Paseo `Tasks`** for live parallel status, and **Chief chat** with numbered `1A / 2B` replies for decisions.
 
 ---
 
@@ -107,10 +119,13 @@ Point your coding agent (Antigravity, Codex, or Claude Code) to `SKILL.md` in th
    - `USER.template.md`, `TASKS.template.md`, `HEARTBEAT.template.md` -> `~/.paseo/plugin-data/personal-assistants/bots/primary/workspace/`
    - `profiles.example.json` -> apply via `paseo daemon config set daemon.agentProfiles '<json>'`
    - `skills.example.json` -> `~/.gemini/config/skills.json`
-2. Run the read-only health & token audits anytime:
+2. Run the read-only health, token, context-packing, and auto-archive scripts anytime:
    ```bash
    python3 scripts/audit_paseo.py
-   python3 scripts/token_audit.py --hours 48
+   python3 scripts/token_audit.py --hours 168 --top 15
+   python3 scripts/pack_context.py <PROJECT_DIR>
+   python3 scripts/morning_brief_preflight.py --watch-dir <PROJECT_DIR>
+   python3 scripts/paseo_auto_archive.py            # dry-run preview (pass --apply to archive)
    ```
 
 ---
@@ -119,19 +134,25 @@ Point your coding agent (Antigravity, Codex, or Claude Code) to `SKILL.md` in th
 
 ```text
 paseo-agent-team-kit/
-├── README.md                      # English overview & lessons learned
-├── README-zh.md                   # Chinese overview & lessons learned
-├── SKILL.md                       # Executable Agent Skill for automated setup & tuning
-├── LICENSE                        # MIT
+├── README.md                                    # English overview & 10 production lessons
+├── README-zh.md                                 # Chinese overview & 10 production lessons
+├── SKILL.md                                     # Executable Agent Skill for automated setup & tuning
+├── LICENSE                                      # MIT
+├── assets/                                      # Anonymized 2x UI & CLI preview PNGs
 ├── templates/
-│   ├── USER.template.md           # Shared constitution, triad rules, token-budget guardrails
-│   ├── TASKS.template.md          # Master task ledger (shared blackboard)
-│   ├── HEARTBEAT.template.md      # <=5-step morning brief + Follow-up decision card spec
-│   ├── profiles.example.json      # 7-tier concrete Agent Profiles
-│   └── skills.example.json        # Global cross-provider skill whitelist
+│   ├── USER.template.md                         # Shared constitution, triad rules, token-budget guardrails
+│   ├── TASKS.template.md                        # Master task ledger (shared blackboard)
+│   ├── HEARTBEAT.template.md                    # 0-Token preflight morning brief + Anti-Bloat Guard
+│   ├── WORKSPACE_AGENTS.template.md             # Drop-in workspace two-layer memory & 8-step stop-loss
+│   ├── com.paseo.auto-archive.plist.template    # macOS launchd 04:00 AM 0-Token auto-archive daemon
+│   ├── profiles.example.json                    # 7-tier concrete Agent Profiles
+│   └── skills.example.json                      # Global cross-provider skill whitelist
 └── scripts/
-    ├── audit_paseo.py             # Read-only config, target, schedule & drift auditor
-    └── token_audit.py             # Read-only 48h/7d token-burn & snowball analyzer
+    ├── audit_paseo.py                           # Read-only config, target, schedule & drift auditor
+    ├── token_audit.py                           # Read-only 48h/7d token-burn & snowball analyzer
+    ├── pack_context.py                          # 1-second workspace context packer (replaces 20+ Reads)
+    ├── morning_brief_preflight.py               # 0-Token morning brief + Anti-Bloat Guard preflight
+    └── paseo_auto_archive.py                    # 0-Token nightly Bot rotator & stale-thread archiver
 ```
 
 ## Security & Privacy Notes

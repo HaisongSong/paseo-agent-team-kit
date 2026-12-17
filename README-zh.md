@@ -58,7 +58,7 @@ flowchart TD
 
 ---
 
-## 实测踩出来的 6 条硬核避坑经验
+## 实测踩出来的 10 条硬核避坑经验
 
 1. **总管派单必须「发后即忘（`notifyOnFinish=false`）」，彻底解耦并行任务**  
    单个聊天窗口物理上是严格单线程的。如果总管给多个并行任务都挂了 `notifyOnFinish=true`，任何一个中途转交或完工回调都会强行插队接管总管窗口，直接打断你正在交办的新任务。正确做法：**总管发后即忘、按课题直接在前台工作区 `create_agent` 起独立并发线程**；看进度去 **`Tasks` 看板**，做拍板去 **`Follow-up` 收件箱**。
@@ -77,6 +77,18 @@ flowchart TD
 
 6. **用脚本防“置顶旧记忆毒化”与死目标漂移**  
    Bot 的置顶记忆（`memories.json`）每轮都会注入系统提示词，一旦过期就会反向覆盖你刚改好的新规则；此外 Bot 归属定时任务要求 `--cwd` 严格设为 `~/.paseo/plugin-data/personal-assistants/bots`（不是 `bots/<id>/workspace`）并登记进 `scheduleIds`。定期运行内置的 `audit_paseo.py` 与 `token_audit.py`，10 秒扫出所有死目标、报错会话、文案漂移与 Token 滚雪球大户。
+
+7. **用 0-Token 确定性脚本消灭“单轮 40~100 次工具死循环”（`v1.1`）**  
+   真实 7 天高强度运行账单显示，仅仅 **23 条“单轮巨无霸消息”**（模型在 150K～400K 高上下文里连调 15～100 次零碎 `ls`/`Read`/报错重试，单句话烧掉 2M～16M Token）就吞掉了 **>60% 的整周消耗**。靠软口号拦不住模型，必须把 `scripts/pack_context.py`（1 步打包目录树 + `STATUS.md` + 近改文件）和 **8 步工具硬停损**直接写进每个前台项目工作区的根目录 `AGENTS.md`（见 `templates/WORKSPACE_AGENTS.template.md`），并在定时任务前先跑 0-Token Python 预检脚本（`scripts/morning_brief_preflight.py`）。
+
+8. **“瘦 Bot + 一次性前台工兵” + 夜间 0-Token 自动归档守护（`v1.1`）**  
+   实测 Bot 主会话一旦滚到 30～48 轮（80%～95% 满）会吃掉全系统 >50% 额度并触发严重上下文腐烂（Context Rot），而膨胀到 50 KB+ 的 `memories.json` 会拉高每轮起跑底噪。最佳实践：Bot 只做轻路由与精简记忆卡（`<15 KB`），重活全下沉到前台一次性线程并用 **工作区两层记忆（`AGENTS.md` 存长期踩坑 + `STATUS.md` 存动态进度）** 承接；搭配 `scripts/paseo_auto_archive.py` + macOS `launchd` 每晚 `04:00` **零 Token 自动轮换超标 Bot、归档被替代/超期旧线程并自愈清理 `TASKS.md`**（100% 可逆、绝不误杀 48h 内活跃 `idle` 线程）。
+
+9. **双池 API 无缝容灾：`extends: "codex"` + 独立 `CODEX_HOME`（`v1.1`）**  
+   主订阅触发限流或拥有独立高额度 OpenAI 兼容 API Key 时，在 `~/.paseo/config.json` 用 `"extends": "codex"` + 独立 `CODEX_HOME` 挂载第二个隔离槽位——不退出原账号、保留全部 107 个 MCP 工具、1 秒切换或直接把重活执行层路由到高额度池。
+
+10. **可选极简交互模式：不审 GitHub PR 可停用 `follow-up`（`v1.1`）**  
+    `follow-up` 非常适合高频合并 PR 的工程团队；但如果你是跨领域个人工作台用户、觉得三栏界面和多个输入框过重，直接停用 `follow-up`（并清理其注入在 `~/.claude/settings.json` / `~/.codex/hooks.json` 中的 Hook）即可回归最清爽的双入口：**`Tasks` 看板**看并发进度，**总管聊天框**编号 `1A / 2B` 统一拍板。
 
 ---
 
@@ -107,11 +119,15 @@ flowchart TD
    - `USER.template.md`、`TASKS.template.md`、`HEARTBEAT.template.md` -> `~/.paseo/plugin-data/personal-assistants/bots/primary/workspace/`
    - `profiles.example.json` -> 通过 `paseo daemon config set daemon.agentProfiles '<json>'` 写入
    - `skills.example.json` -> `~/.gemini/config/skills.json`
-2. 随时运行只读体检与 Token 分析脚本：
+2. 随时运行只读体检、Token 审计、1 步打包与 0-Token 自动归档脚本：
    ```bash
    python3 scripts/audit_paseo.py
-   python3 scripts/token_audit.py --hours 48
+   python3 scripts/token_audit.py --hours 168 --top 15
+   python3 scripts/pack_context.py <PROJECT_DIR>
+   python3 scripts/morning_brief_preflight.py --watch-dir <PROJECT_DIR>
+   python3 scripts/paseo_auto_archive.py            # 默认只读演练，加 --apply 正式归档
    ```
+   *(如需无感全自动维护，将 [`templates/WORKSPACE_AGENTS.template.md`](./templates/WORKSPACE_AGENTS.template.md) 片段追加到各活跃项目 `AGENTS.md`，并按 [`templates/com.paseo.auto-archive.plist.template`](./templates/com.paseo.auto-archive.plist.template) 挂载 macOS 凌晨 `04:00` 自动守护。)*
 
 ---
 

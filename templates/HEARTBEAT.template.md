@@ -5,11 +5,10 @@
 
 ## Execution Budget (Strict)
 
-- **Tool Call Cap**: Complete the entire check in **at most 5 tool calls** (ideally 2-3):
-  1. **Step 1 (Single Combined Inspection)**: Run **one** `python3` one-liner or script that reads `TASKS.md`, queries `paseo agent ls --json` (non-archived agents, status/errors), and checks Follow-up pending counts in a single command.
-  2. **Step 2 (Optional Targeted Read)**: Only inspect a specific workspace file if Step 1 reveals a newly completed milestone, blocked gate, or agent `error` state.
-  3. **Step 3 (Emit Follow-up Cards — Only If Decisions Exist)**: Call `follow_needs_you` for each genuine decision/sign-off item.
-  4. **Step 4 (Deliver Brief or Stay Silent)**: If nothing needs attention, reply strictly `HEARTBEAT_OK`.
+- **Tool Call Cap**: Complete the entire check in **at most 3–5 tool calls** (ideally 1–2):
+  1. **Step 1 (Single 0-Token Preflight Script)**: Run `python3 ~/.paseo/scripts/morning_brief_preflight.py --watch-dir <PROJECT_A> --watch-dir <PROJECT_B>` to inspect `TASKS.md`, schedules, recent P0 changes, and the **Anti-Bloat Guard** (`>=12` turns / `>=50%` ctx / `status=error` / Bot drift / `memories.json > 15 KB`) in 1 call.
+  2. **Step 2 (Optional Targeted Read)**: Only inspect a specific workspace `STATUS.md` if Step 1 reveals a newly completed milestone, blocked gate, or agent `error` state.
+  3. **Step 3 (Deliver Brief or Stay Silent)**: If nothing needs attention, reply strictly `HEARTBEAT_OK`. If decisions exist, either emit structured `follow_needs_you` cards (if `follow-up` is enabled) or list numbered `1 / 2 / 3` A/B choices directly in Chief chat so the user replies `1A 2B`.
 
 ## Decision Card Contract (`follow_needs_you`)
 

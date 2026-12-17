@@ -50,14 +50,17 @@ When acting as the **Chief / Primary Bot**:
 
 ---
 
-## 4. Token-Budget Guardrails
+## 4. Token-Budget & Zero-Friction Guardrails
 
-1. **Offload Heavy Read-Only I/O**:
-   - If a task requires reading >5 files, large logs, or multi-megabyte JSON/PDF outputs, delegate the read-only sweep to **1M-Context Bulk Reader (`k3.1-pro[1M]`)** or **Lightweight Fast Worker (`gemini-4-carbon`)** and ask for a compact structured summary.
-2. **Batch Shell Reads**:
-   - Combine multiple file checks, git status queries, and JSON inspections into **1 single `python3` or shell invocation** instead of 10 sequential tool calls (every tool turn resends the entire cached conversation prefix).
-3. **12-15 Turn Handoff Cap**:
-   - When a session crosses 12-15 turns or accumulates >5M cached input tokens, write a concise handoff summary to the workspace notes or `TASKS.md` and start a fresh session.
+1. **Thin Bots + Disposable Foreground Workers**:
+   - Keep Bot main chats strictly as routers and compact memory holders (`memories.json < 15 KB`). Any task requiring >3 tool calls must be dispatched via `create_agent` into a fresh foreground workspace thread.
+2. **1-Step Context Packing + 8-Step Tool Stop-Loss**:
+   - On first entry into any project workspace, run `python3 ~/.paseo/scripts/pack_context.py .` instead of 10+ fragmented `ls`/`Read` calls.
+   - If reading/comparing >3 files or doing batch edits, write 1 short Python script to run in one shot. Stop and report blockers + A/B options if iterative retries exceed 6–8 steps—never loop 40–100 calls.
+3. **Offload Heavy Read-Only I/O**:
+   - Delegate massive logs, PDFs, or multi-megabyte sweeps to **1M-Context Bulk Reader (`k3.1-pro[1M]`)** or **Lightweight Fast Worker (`gemini-4-carbon`)**.
+4. **10–12 Turn / 50% Context Rotation & Two-Layer Workspace Memory**:
+   - Persist durable pitfalls to workspace `AGENTS.md` and live state to `STATUS.md`. When a thread crosses 10–12 turns or 50% context, hand off via `STATUS.md` and archive (automated nightly by `paseo_auto_archive.py`).
 
 ---
 
